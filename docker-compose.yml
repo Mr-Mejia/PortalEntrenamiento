@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_PATH=/app/data/training.db
+      - PORT=3000
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/src:/app/src
+    depends_on:
+      - db
+    networks:
+      - training-network
+
+  db:
+    image: sqlite
+    container_name: training-db
+    volumes:
+      - ./backend/data:/data
+    networks:
+      - training-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+    environment:
+      - API_URL=http://backend:3000
+    networks:
+      - training-network
+
+networks:
+  training-network:
+    driver: bridge
